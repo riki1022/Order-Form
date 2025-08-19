@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注文入力 - みんなの注文</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .form-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            background: white;
+        }
+        
+        .order-items {
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            background: #fafafa;
+        }
+        
+        .order-item {
+            margin-bottom: 15px;
+            position: relative;
+        }
+        
+        .order-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .order-item input {
+            padding-right: 50px;
+        }
+        
+        .remove-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            font-size: 16px;
+            cursor: pointer;
+            display: none;
+            transition: all 0.3s ease;
+        }
+        
+        .remove-btn:hover {
+            background: #ff3742;
+            transform: translateY(-50%) scale(1.1);
+        }
+        
+        .add-item-btn {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .add-item-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(46, 204, 113, 0.3);
+        }
+        
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 18px 30px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(102, 126, 234, 0.3);
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 10px;
+            }
+            
+            .form-card {
+                padding: 20px;
+                margin-bottom: 15px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            input[type="text"] {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍽️ みんなの注文</h1>
+            <p>お名前と欲しいものを入力してください</p>
+        </div>
+        
+        <div class="form-card">
+            <form id="orderForm">
+                <div class="form-group">
+                    <label for="customerName">お名前 *</label>
+                    <input type="text" id="customerName" name="customerName" required placeholder="山田太郎">
+                </div>
+                
+                <div class="form-group">
+                    <label>注文内容</label>
+                    <div class="order-items" id="orderItems">
+                        <div class="order-item">
+                            <input type="text" name="item" placeholder="例：ハンバーガーセット" required>
+                            <button type="button" class="remove-btn" onclick="removeItem(this)">×</button>
+                        </div>
+                        <div class="order-item">
+                            <input type="text" name="item" placeholder="例：コーラ">
+                            <button type="button" class="remove-btn" onclick="removeItem(this)">×</button>
+                        </div>
+                        <div class="order-item">
+                            <input type="text" name="item" placeholder="例：フライドポテト">
+                            <button type="button" class="remove-btn" onclick="removeItem(this)">×</button>
+                        </div>
+                    </div>
+                    <button type="button" class="add-item-btn" onclick="addItem()">
+                        <span>➕</span> アイテムを追加
+                    </button>
+                </div>
+                
+                <button type="submit" class="submit-btn">注文を追加</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let orders = [];
+        
+        // ページ読み込み時にデータ復元
+        window.addEventListener('load', function() {
+            const savedOrders = localStorage.getItem('orders');
+            if (savedOrders) {
+                try {
+                    orders = JSON.parse(savedOrders);
+                } catch (e) {
+                    orders = [];
+                }
+            }
+            updateRemoveButtons();
+        });
+        
+        function saveOrders() {
+            localStorage.setItem('orders', JSON.stringify(orders));
+            localStorage.setItem('ordersData', JSON.stringify({
+                orders: orders,
+                lastUpdated: new Date().toISOString()
+            }));
+        }
+        
+        function addItem() {
+            const orderItems = document.getElementById('orderItems');
+            const newItem = document.createElement('div');
+            newItem.className = 'order-item';
+            newItem.innerHTML = `
+                <input type="text" name="item" placeholder="商品名を入力">
+                <button type="button" class="remove-btn" onclick="removeItem(this)">×</button>
+            `;
+            orderItems.appendChild(newItem);
+            updateRemoveButtons();
+        }
+        
+        function removeItem(button) {
+            button.parentElement.remove();
+            updateRemoveButtons();
+        }
+        
+        function updateRemoveButtons() {
+            const items = document.querySelectorAll('.order-item');
+            items.forEach(item => {
+                const removeBtn = item.querySelector('.remove-btn');
+                if (items.length > 1) {
+                    removeBtn.style.display = 'block';
+                } else {
+                    removeBtn.style.display = 'none';
+                }
+            });
+        }
+        
+        document.getElementById('orderForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const customerName = document.getElementById('customerName').value.trim();
+            const itemInputs = document.querySelectorAll('input[name="item"]');
+            const items = [];
+            
+            itemInputs.forEach(input => {
+                if (input.value.trim()) {
+                    items.push(input.value.trim());
+                }
+            });
+            
+            if (customerName && items.length > 0) {
+                orders.push({
+                    id: Date.now() + Math.random(),
+                    name: customerName,
+                    items: items,
+                    timestamp: new Date().toLocaleString('ja-JP'),
+                    orderNumber: orders.length + 1
+                });
+                
+                saveOrders();
+                
+                document.getElementById('customerName').value = '';
+                itemInputs.forEach(input => input.value = '');
+                
+                alert('注文が追加されました！');
+            } else {
+                alert('お名前と少なくとも1つの商品を入力してください。');
+            }
+        });
+        
+        document.addEventListener('input', updateRemoveButtons);
+    </script>
+</body>
+</html>
